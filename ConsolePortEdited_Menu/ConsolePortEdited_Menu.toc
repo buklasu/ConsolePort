@@ -1,0 +1,21 @@
+## Interface: 120105, 50504, 38010, 20506, 16001, 11509
+## IconTexture: Interface\AddOns\ConsolePortEdited\Assets\Textures\Logo\CP_Thumb
+## Title: Console Port (edited by BukLasu) |cff69ccf0Menu|r
+## Notes: Game menu module
+## RequiredDeps: ConsolePortEdited
+## LoadOnDemand: 1
+
+## Author: Sebastian Lindfors
+## X-Website: https://github.com/buklasu/ConsolePort
+## X-Feedback: https://discord.gg/AWeHd48
+
+Database.lua
+
+Frames.xml
+Controller\UnitMenu.lua
+
+Model\Buttons.lua
+Model\Visuals.lua
+
+View\Menu.xml
+View\Popup\Popup.xml

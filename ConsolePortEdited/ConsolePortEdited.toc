@@ -1,0 +1,30 @@
+## Interface: 120105, 50504, 38010, 20506, 16001, 11509
+## IconTexture: Interface\AddOns\ConsolePortEdited\Assets\Textures\Logo\CP_Thumb
+## Title: Console Port (edited by BukLasu)
+## Notes: Gamepad addon suite
+## AddonCompartmentFunc: ConsolePort
+## Version: 3.3.22
+
+## Author: Sebastian Lindfors
+## X-Website: https://github.com/buklasu/ConsolePort
+## X-Feedback: https://discord.gg/AWeHd48
+
+## SavedVariables: ConsolePortSettings, ConsolePortDevices, ConsolePortShared, ConsolePortBindingIcons
+## SavedVariablesPerCharacter: ConsolePortCharacterSettings, ConsolePortUtility, ConsolePortUtilityDeprecated
+
+#@do-not-package@
+## OptionalDeps: ConsolePort_Debug
+#@end-do-not-package@
+
+Libs\__manifest.xml
+XML\__manifest.xml
+
+API.lua
+
+Utils\__manifest.xml
+Locale\[TextLocale].lua
+Model\__manifest.xml
+Controller\__manifest.xml
+Widget\__manifest.xml
+View\__manifest.xml
+Controller\Modules.lua

@@ -1,0 +1,31 @@
+## Interface: 120105, 50504, 38010, 20506, 16001, 11509
+## IconTexture: Interface\AddOns\ConsolePortEdited\Assets\Textures\Logo\CP_Thumb
+## Title: Console Port (edited by BukLasu) |cff69ccf0Rings|r
+## Notes: Rings module
+## RequiredDeps: ConsolePortEdited
+## LoadOnDemand: 1
+
+## Author: Sebastian Lindfors
+## X-Website: https://github.com/buklasu/ConsolePort
+## X-Feedback: https://discord.gg/AWeHd48
+
+## SavedVariables: ConsolePortRingsShared
+## SavedVariablesPerCharacter: ConsolePortRings
+
+Database.lua
+Upgrade.lua
+
+View\Ring\Ring.xml
+View\Nested\Nested.xml
+
+Model\Map.lua
+Model\Container.lua
+Model\Collection.lua
+
+Controller\Secure.lua
+Controller\Auto.lua
+Controller\Events.lua
+Controller\Observer.lua
+Controller\Context.lua
+
+View\Config\Config.xml

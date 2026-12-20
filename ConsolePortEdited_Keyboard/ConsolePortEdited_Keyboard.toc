@@ -1,0 +1,28 @@
+## Interface: 120105, 50504, 38010, 20506, 16001, 11509
+## IconTexture: Interface\AddOns\ConsolePortEdited\Assets\Textures\Logo\CP_Thumb
+## Title: Console Port (edited by BukLasu) |cff69ccf0Keyboard|r
+## Notes: Virtual keyboard module
+## RequiredDeps: ConsolePortEdited
+## LoadOnDemand: 1
+## DefaultState: disabled
+
+## Author: Sebastian Lindfors
+## X-Website: https://github.com/buklasu/ConsolePort
+## X-Feedback: https://discord.gg/AWeHd48
+
+## SavedVariables: ConsolePort_KeyboardLayout, ConsolePort_KeyboardGridLayout, ConsolePort_KeyboardDictionary, ConsolePort_KeyboardMarkers
+
+Database.lua
+View\Keyboard.xml
+
+Components\Charset.lua
+Components\Grid.lua
+Components\Config.lua
+Components\Suggester.lua
+
+Core\UTF8.lua
+Core\Dictionary.lua
+Core\Autocorrect.lua
+
+View\Keyboard.lua
+Core\Observer.lua

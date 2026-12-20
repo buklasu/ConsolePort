@@ -1,24 +1,24 @@
-package-as: ConsolePort
+package-as: ConsolePortEdited
 
 externals:
-  ConsolePort/Libs/External/CallbackHandler-1.0: https://repos.wowace.com/wow/callbackhandler/trunk/CallbackHandler-1.0
-  ConsolePort/Libs/External/ConsolePortNode: https://github.com/seblindfors/ConsolePortNode.git
-  ConsolePort/Libs/External/LibActionButton-1.0: https://repos.wowace.com/wow/libactionbutton-1-0
-  ConsolePort/Libs/External/LibButtonGlow-1.0: https://repos.wowace.com/wow/libbuttonglow-1-0
-  ConsolePort/Libs/External/LibStub: https://repos.wowace.com/wow/libstub/tags/1.0
-  ConsolePort/Libs/External/RelaTable: https://github.com/seblindfors/RelaTable.git
-  ConsolePort_Config/Libs/LibWoWQRCode: https://github.com/seblindfors/LibWoWQRCode.git
+  ConsolePortEdited/Libs/External/CallbackHandler-1.0: https://repos.wowace.com/wow/callbackhandler/trunk/CallbackHandler-1.0
+  ConsolePortEdited/Libs/External/ConsolePortNode: https://github.com/seblindfors/ConsolePortNode.git
+  ConsolePortEdited/Libs/External/LibActionButton-1.0: https://repos.wowace.com/wow/libactionbutton-1-0
+  ConsolePortEdited/Libs/External/LibButtonGlow-1.0: https://repos.wowace.com/wow/libbuttonglow-1-0
+  ConsolePortEdited/Libs/External/LibStub: https://repos.wowace.com/wow/libstub/tags/1.0
+  ConsolePortEdited/Libs/External/RelaTable: https://github.com/seblindfors/RelaTable.git
+  ConsolePortEdited_Config/Libs/LibWoWQRCode: https://github.com/seblindfors/LibWoWQRCode.git
 
 move-folders:
-  ConsolePort/ConsolePort: ConsolePort
-  ConsolePort/ConsolePort_Bar: ConsolePort_Bar
-  ConsolePort/ConsolePort_Config: ConsolePort_Config
-  ConsolePort/ConsolePort_Cursor: ConsolePort_Cursor
-  ConsolePort/ConsolePort_Keyboard: ConsolePort_Keyboard
-  ConsolePort/ConsolePort_Menu: ConsolePort_Menu
-  ConsolePort/ConsolePort_Rings: ConsolePort_Rings
-  ConsolePort/ConsolePort_Target: ConsolePort_Target
-  ConsolePort/ConsolePort_World: ConsolePort_World
+  ConsolePortEdited/ConsolePortEdited: ConsolePortEdited
+  ConsolePortEdited/ConsolePortEdited_Bar: ConsolePortEdited_Bar
+  ConsolePortEdited/ConsolePortEdited_Config: ConsolePortEdited_Config
+  ConsolePortEdited/ConsolePortEdited_Cursor: ConsolePortEdited_Cursor
+  ConsolePortEdited/ConsolePortEdited_Keyboard: ConsolePortEdited_Keyboard
+  ConsolePortEdited/ConsolePortEdited_Menu: ConsolePortEdited_Menu
+  ConsolePortEdited/ConsolePortEdited_Rings: ConsolePortEdited_Rings
+  ConsolePortEdited/ConsolePortEdited_Target: ConsolePortEdited_Target
+  ConsolePortEdited/ConsolePortEdited_World: ConsolePortEdited_World
 
 ignore:
   - Artwork

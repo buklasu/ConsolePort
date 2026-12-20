@@ -1,0 +1,27 @@
+## Interface: 120105, 50504, 38010, 20506, 16001, 11509
+## IconTexture: Interface\AddOns\ConsolePortEdited\Assets\Textures\Logo\CP_Thumb
+## Title: Console Port (edited by BukLasu) |cff69ccf0Target|r
+## Notes: Target module
+## RequiredDeps: ConsolePortEdited
+## LoadOnDemand: 1
+## SavedVariablesPerCharacter: ConsolePortAssist
+
+## Author: Sebastian Lindfors
+## X-Website: https://github.com/buklasu/ConsolePort
+## X-Feedback: https://discord.gg/AWeHd48
+
+Database.lua
+
+View\Cursor\Raid.xml
+View\Hotkeys\UnitHotkeys.xml
+View\Ring\Targetring.xml
+
+Controller\Config.lua
+Controller\Securescan.lua
+Controller\UnitPool.lua
+
+View\Cursor\Raid.lua
+View\Hotkeys\UnitHotkeys.lua
+View\Ring\Targetring.lua
+View\Ring\Targetframe.lua
+View\Ring\TargetframeAuras[Family].lua
