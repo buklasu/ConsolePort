@@ -1,0 +1,43 @@
+name: Auto release (BukLasu)
+
+# Every push to master tags the commit and publishes a packaged release,
+# so WowUp picks it up as an update. Version comes from the core TOC,
+# with the workflow run number as the BukLasu build number.
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Clone project
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag this build
+        run: |
+          version=$(sed -n 's/^## Version: *//p' ConsolePortEdited/ConsolePortEdited.toc | tr -d '\r')
+          tag="v${version}-buklasu${GITHUB_RUN_NUMBER}"
+          echo "Tagging $tag"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Console Port (edited by BukLasu) $tag"
+          git push origin "$tag"
+
+      - name: Package and release
+        uses: BigWigsMods/packager@v2
