@@ -20,9 +20,6 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-
     steps:
       - name: Clone project
         uses: actions/checkout@v4
@@ -38,6 +35,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$tag" -m "Console Port (edited by BukLasu) $tag"
           git push origin "$tag"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
 
-      - name: Package and release
+      - name: Package
         uses: BigWigsMods/packager@v2
+        with:
+          args: -d
+
+      - name: Publish release with the packaged zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la .release/
+          zip=$(ls .release/*.zip | head -n 1)
+          test -n "$zip" || { echo "No packaged zip found"; exit 1; }
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --title "Console Port (edited by BukLasu) $RELEASE_TAG" \
+              --notes "Packaged build for WowUp. Install from https://github.com/${GITHUB_REPOSITORY}" --latest
+          fi
+          gh release upload "$RELEASE_TAG" "$zip" --clobber
