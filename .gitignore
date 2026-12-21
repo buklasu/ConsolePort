@@ -6,5 +6,3 @@ ConsolePort_Config/Libs/*
 !ConsolePort_Config/Libs/Libs.xml
 */*.md
 .claude/
-DeckyPlugin/node_modules/
-DeckyPlugin/dist/

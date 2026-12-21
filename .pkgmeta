@@ -21,7 +21,6 @@ move-folders:
   ConsolePortEdited/ConsolePortEdited_World: ConsolePortEdited_World
 
 ignore:
-  - DeckyPlugin
   - .gitignore
   - Artwork
   - Wiki

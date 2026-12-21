@@ -49,30 +49,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ls -la .release/
           zip=$(ls .release/*.zip | head -n 1)
           test -n "$zip" || { echo "No packaged zip found"; exit 1; }
-          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release create "$RELEASE_TAG" --title "Console Port (edited by BukLasu) $RELEASE_TAG" \
-              --notes "Packaged build for WowUp. Install from https://github.com/${GITHUB_REPOSITORY}" --latest
-          fi
-          gh release upload "$RELEASE_TAG" "$zip" --clobber
-
-      - name: Build Decky plugin
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Package and upload Decky plugin
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cd DeckyPlugin
-          npm ci --no-audit --no-fund
-          npm run build
-          out="$RUNNER_TEMP/plugin/ConsolePortEdited-Decky"
-          mkdir -p "$out/dist"
-          cp plugin.json package.json main.py LICENSE "$out/"
-          cp dist/index.js "$out/dist/"
-          (cd "$RUNNER_TEMP/plugin" && zip -r ../ConsolePortEdited-Decky.zip ConsolePortEdited-Decky)
-          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/ConsolePortEdited-Decky.zip" --clobber
+          bash .github/scripts/release_notes.sh "$zip" "$RELEASE_TAG" ConsolePortEdited "$RUNNER_TEMP/notes.md"
+          gh release create "$RELEASE_TAG" "$zip" --title "Console Port (edited by BukLasu) $RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" --latest
