@@ -1,0 +1,11 @@
+{
+  "name": "ConsolePort Edited",
+  "author": "BukLasu",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["wow", "addons"],
+    "description": "Installs and updates Console Port (edited by BukLasu) for World of Warcraft from GitHub.",
+    "image": ""
+  }
+}

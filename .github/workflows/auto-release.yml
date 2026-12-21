@@ -57,3 +57,22 @@ jobs:
               --notes "Packaged build for WowUp. Install from https://github.com/${GITHUB_REPOSITORY}" --latest
           fi
           gh release upload "$RELEASE_TAG" "$zip" --clobber
+
+      - name: Build Decky plugin
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Package and upload Decky plugin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd DeckyPlugin
+          npm ci --no-audit --no-fund
+          npm run build
+          out="$RUNNER_TEMP/plugin/ConsolePortEdited-Decky"
+          mkdir -p "$out/dist"
+          cp plugin.json package.json main.py LICENSE "$out/"
+          cp dist/index.js "$out/dist/"
+          (cd "$RUNNER_TEMP/plugin" && zip -r ../ConsolePortEdited-Decky.zip ConsolePortEdited-Decky)
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/ConsolePortEdited-Decky.zip" --clobber
