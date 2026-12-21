@@ -38,9 +38,12 @@ jobs:
           echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Package
-        uses: BigWigsMods/packager@v2
-        with:
-          args: -d
+        run: |
+          # Run the packager directly: as a branch push with a fresh tag on HEAD
+          # it would skip packaging ("Found future tag"), so present it as a manual run.
+          if ! command -v svn >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq subversion; fi
+          curl -fsSL https://raw.githubusercontent.com/BigWigsMods/packager/v2/release.sh -o "$RUNNER_TEMP/release.sh"
+          GITHUB_EVENT_NAME=workflow_dispatch bash "$RUNNER_TEMP/release.sh" -d
 
       - name: Publish release with the packaged zip
         env:
