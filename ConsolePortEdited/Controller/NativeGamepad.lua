@@ -82,13 +82,22 @@ db:Register('AimTargeting', Targeting)
 
 local TAB_MACROS = { '/targetenemy', '/targetfriend' };
 
+-- A button that doubles as a modifier only delivers taps, with no time for the
+-- reticle to pick. Take the unit in front of the camera first, any reaction;
+-- tab targeting is the fallback when there is none.
+local SOFT_MACRO = table.concat({
+	'/target [@softenemy,exists,nodead][@softfriend,exists][@softinteract,exists]';
+	'/stopmacro [@softenemy,exists,nodead][@softfriend,exists][@softinteract,exists]';
+	'%s';
+}, '\n');
+
 local TargetAny = CreateFrame('Button', '$parentTargetAny', ConsolePort, 'SecureActionButtonTemplate')
 TargetAny:RegisterForClicks('AnyDown', 'AnyUp')
 TargetAny:SetAttribute('type', 'macro')
 TargetAny:SetAttribute('useOnKeyDown', true)
 
 function TargetAny:OnTabSettingChanged()
-	self:SetAttribute('macrotext', TAB_MACROS[db('trgtAnyTabTarget')] or '')
+	self:SetAttribute('macrotext', SOFT_MACRO:format(TAB_MACROS[db('trgtAnyTabTarget')] or ''))
 end
 
 TargetAny:SetScript('PreClick', function(_, _, down)
