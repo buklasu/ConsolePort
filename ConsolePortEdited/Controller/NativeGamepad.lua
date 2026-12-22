@@ -97,14 +97,55 @@ TargetAny:SetAttribute('type', 'macro')
 TargetAny:SetAttribute('useOnKeyDown', true)
 
 function TargetAny:OnTabSettingChanged()
-	self:SetAttribute('macrotext', SOFT_MACRO:format(TAB_MACROS[db('trgtAnyTabTarget')] or ''))
+	self.macro = SOFT_MACRO:format(TAB_MACROS[db('trgtAnyTabTarget')] or '')
+	self:SetAttribute('macrotext', self.macro)
 end
 
-TargetAny:SetScript('PreClick', function(_, _, down)
+-- The engine offers no new friendly soft target while a target is held, so a tap
+-- drops the old one and lets the engine lock the unit in front of the camera.
+local FORCE_CVAR, FORCE_FRIEND, FORCE_TIME = 'SoftTargetForce', '2', 0.3;
+local forceRestore;
+
+function TargetAny:SwapTarget()
+	self:SetAttribute('macrotext', '/cleartarget')
+	if forceRestore then return end;
+	forceRestore = GetCVar(FORCE_CVAR) or '0';
+	SetCVar(FORCE_CVAR, FORCE_FRIEND)
+	C_Timer.After(FORCE_TIME, function()
+		SetCVar(FORCE_CVAR, forceRestore)
+		forceRestore = nil;
+	end)
+end
+
+-- Modifier buttons press and release a binding in the same instant.
+local function IsTapOnly()
+	local keys = { GetBindingKey(db.Bindings.Custom.TargetAny) };
+	for _, cvar in ipairs({ 'GamePadEmulateShift', 'GamePadEmulateCtrl', 'GamePadEmulateAlt' }) do
+		local emulator = GetCVar(cvar)
+		for _, key in ipairs(keys) do
+			if ( key == emulator ) then return true end;
+		end
+	end
+	return false;
+end
+
+TargetAny:SetScript('PreClick', function(self, _, down)
+	if IsTapOnly() then
+		if ( down and not InCombatLockdown() and UnitExists('target') ) then
+			self:SwapTarget()
+		end
+		return;
+	end
 	if down then
 		return Targeting:Begin(FILTER_ALL);
 	end
 	Targeting:End()
+end)
+
+TargetAny:SetScript('PostClick', function(self, _, down)
+	if ( down and not InCombatLockdown() ) then
+		self:SetAttribute('macrotext', self.macro)
+	end
 end)
 
 db:RegisterSafeCallback('OnDataLoaded', TargetAny.OnTabSettingChanged, TargetAny)
