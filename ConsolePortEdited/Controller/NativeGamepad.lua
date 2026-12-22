@@ -83,15 +83,13 @@ db:Register('AimTargeting', Targeting)
 local TAB_MACROS = { '/targetenemy', '/targetfriend' };
 
 -- A button that doubles as a modifier only delivers taps, with no time for the
--- reticle to pick. With a hostile target, a tap moves on to the next enemy.
--- Otherwise it takes the unit in front of the camera: enemies first, friends
--- only out of combat. Tab targeting is the fallback. Keep it under 255 letters.
-local SOFT_MACRO = table.concat({
-	'/targetenemy [@target,harm,nodead]';
+-- reticle to pick. A tap takes the unit in front of the camera, whatever is
+-- targeted already, and keeps the target when that is still the one in front.
+local TAP_UNITS  = { 'mouseover', 'softenemy', 'softfriend', 'softinteract' };
+local TAP_COMBAT = table.concat({
+	'/target [@mouseover,harm,nodead][@softenemy,harm,nodead]';
 	'/stopmacro [@target,harm,nodead]';
-	'/target [@softenemy,exists,nodead][nocombat,@softfriend,exists][nocombat,@softinteract,exists]';
-	'/stopmacro [@target,harm,nodead][nocombat,@target,exists]';
-	'%s';
+	'/targetenemy';
 }, '\n');
 
 local TargetAny = CreateFrame('Button', '$parentTargetAny', ConsolePort, 'SecureActionButtonTemplate')
@@ -100,24 +98,26 @@ TargetAny:SetAttribute('type', 'macro')
 TargetAny:SetAttribute('useOnKeyDown', true)
 
 function TargetAny:OnTabSettingChanged()
-	self.macro = SOFT_MACRO:format(TAB_MACROS[db('trgtAnyTabTarget')] or '')
-	self:SetAttribute('macrotext', self.macro)
+	self.tab = TAB_MACROS[db('trgtAnyTabTarget')] or '';
+	self:SetAttribute('macrotext', self.tab)
 end
 
--- The engine offers no new friendly soft target while a target is held, so a tap
--- drops the old one and lets the engine lock the unit in front of the camera.
-local FORCE_CVAR, FORCE_FRIEND, FORCE_TIME = 'SoftTargetForce', '2', 0.3;
-local forceRestore;
-
-function TargetAny:SwapTarget()
-	self:SetAttribute('macrotext', '/cleartarget')
-	if forceRestore then return end;
-	forceRestore = GetCVar(FORCE_CVAR) or '0';
-	SetCVar(FORCE_CVAR, FORCE_FRIEND)
-	C_Timer.After(FORCE_TIME, function()
-		SetCVar(FORCE_CVAR, forceRestore)
-		forceRestore = nil;
-	end)
+function TargetAny:GetTapMacro()
+	local hasTarget = UnitExists('target')
+	for _, unit in ipairs(TAP_UNITS) do
+		if ( UnitExists(unit) and not UnitIsUnit(unit, 'player') ) then
+			if not ( hasTarget and UnitIsUnit(unit, 'target') ) then
+				return '/target '..unit;
+			elseif ( unit == 'mouseover' or unit == 'softenemy' ) then
+				return ''; -- still the one in front
+			end
+		end
+	end
+	if hasTarget then
+		-- The engine offers no new soft friend while a friend is targeted.
+		return UnitCanAttack('player', 'target') and '' or '/targetfriend';
+	end
+	return self.tab;
 end
 
 -- Modifier buttons press and release a binding in the same instant.
@@ -134,8 +134,8 @@ end
 
 TargetAny:SetScript('PreClick', function(self, _, down)
 	if IsTapOnly() then
-		if ( down and not InCombatLockdown() and UnitExists('target') ) then
-			self:SwapTarget()
+		if ( down and not InCombatLockdown() ) then
+			self:SetAttribute('macrotext', self:GetTapMacro())
 		end
 		return;
 	end
@@ -145,10 +145,12 @@ TargetAny:SetScript('PreClick', function(self, _, down)
 	Targeting:End()
 end)
 
-TargetAny:SetScript('PostClick', function(self, _, down)
-	if ( down and not InCombatLockdown() ) then
-		self:SetAttribute('macrotext', self.macro)
-	end
+-- Attributes are locked in combat, so the combat text goes in just before.
+TargetAny:RegisterEvent('PLAYER_REGEN_DISABLED')
+TargetAny:RegisterEvent('PLAYER_REGEN_ENABLED')
+TargetAny:SetScript('OnEvent', function(self, event)
+	local isFight = event == 'PLAYER_REGEN_DISABLED' and IsTapOnly();
+	self:SetAttribute('macrotext', isFight and TAP_COMBAT or self.tab)
 end)
 
 db:RegisterSafeCallback('OnDataLoaded', TargetAny.OnTabSettingChanged, TargetAny)
