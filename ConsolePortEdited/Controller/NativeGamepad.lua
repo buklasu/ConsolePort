@@ -83,11 +83,14 @@ db:Register('AimTargeting', Targeting)
 local TAB_MACROS = { '/targetenemy', '/targetfriend' };
 
 -- A button that doubles as a modifier only delivers taps, with no time for the
--- reticle to pick. Take the unit in front of the camera first, any reaction;
--- tab targeting is the fallback when there is none.
+-- reticle to pick. With a hostile target, a tap moves on to the next enemy.
+-- Otherwise it takes the unit in front of the camera: enemies first, friends
+-- only out of combat. Tab targeting is the fallback. Keep it under 255 letters.
 local SOFT_MACRO = table.concat({
-	'/target [@softenemy,exists,nodead][@softfriend,exists][@softinteract,exists]';
-	'/stopmacro [@softenemy,exists,nodead][@softfriend,exists][@softinteract,exists]';
+	'/targetenemy [@target,harm,nodead]';
+	'/stopmacro [@target,harm,nodead]';
+	'/target [@softenemy,exists,nodead][nocombat,@softfriend,exists][nocombat,@softinteract,exists]';
+	'/stopmacro [@target,harm,nodead][nocombat,@target,exists]';
 	'%s';
 }, '\n');
 
