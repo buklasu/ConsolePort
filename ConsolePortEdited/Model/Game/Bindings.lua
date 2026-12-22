@@ -1,4 +1,5 @@
 local Bindings, _, db, L = CPAPI.EventHandler(ConsolePortBindings), ...; L = db.Locale; db:Register('Bindings', Bindings)
+_ = 'ConsolePort'; -- Binding targets keep the original frame names; the folder name does not match them.
 local function client(id) return [[Interface\Icons\]]..id end;
 ---------------------------------------------------------------
 -- Binding handler
