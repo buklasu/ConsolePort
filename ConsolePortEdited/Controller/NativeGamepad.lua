@@ -86,11 +86,12 @@ local TAB_MACROS = { '/targetenemy', '/targetfriend' };
 -- reticle to pick. A tap takes the unit in front of the camera, whatever is
 -- targeted already, and keeps the target when that is still the one in front.
 local TAP_UNITS  = { 'mouseover', 'softenemy', 'softfriend', 'softinteract' };
-local TAP_COMBAT = table.concat({
-	'/target [@mouseover,harm,nodead][@softenemy,harm,nodead]';
-	'/stopmacro [@target,harm,nodead]';
-	'/targetenemy';
-}, '\n');
+-- The engine sticks the soft target to a unit you attacked, and offers no new
+-- friend while one is targeted. Then the pick is made again from scratch, in one
+-- press; the old target comes back when there is nobody else.
+local TAP_AGAIN  = '/cleartarget\n%s\n/targetlasttarget [@target,noexists]';
+local TAP_COMBAT = '/target [@mouseover,harm,nodead]\n/stopmacro [@mouseover,harm,nodead]\n'
+	.. TAP_AGAIN:format('/targetenemy');
 
 local TargetAny = CreateFrame('Button', '$parentTargetAny', ConsolePort, 'SecureActionButtonTemplate')
 TargetAny:RegisterForClicks('AnyDown', 'AnyUp')
@@ -108,14 +109,15 @@ function TargetAny:GetTapMacro()
 		if ( UnitExists(unit) and not UnitIsUnit(unit, 'player') ) then
 			if not ( hasTarget and UnitIsUnit(unit, 'target') ) then
 				return '/target '..unit;
-			elseif ( unit == 'mouseover' or unit == 'softenemy' ) then
+			elseif ( unit == 'mouseover' ) then
 				return ''; -- still the one in front
+			elseif ( unit == 'softenemy' ) then
+				break;
 			end
 		end
 	end
 	if hasTarget then
-		-- The engine offers no new soft friend while a friend is targeted.
-		return UnitCanAttack('player', 'target') and '' or '/targetfriend';
+		return TAP_AGAIN:format(UnitCanAttack('player', 'target') and '/targetenemy' or '/targetfriend');
 	end
 	return self.tab;
 end
