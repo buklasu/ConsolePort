@@ -292,22 +292,16 @@ env.Buttons = {}; _ = function(data) tinsert(env.Buttons, data) end;
 			image     = ICON('Spell_Shadow_Teleport');
 		};
 		{
-			text      = PARTY_LEAVE;
-			predicate = IsInGroup;
-			command   = CPAPI.LeaveParty;
-			image     = ICON('Spell_Shadow_Teleport');
-		};
-		{
 			text      = BINDING_NAME_HOUSING_TOGGLEEDITOR;
 			predicate = C_Housing and C_Housing.IsInsidePlot or nop;
 			command   = HousingFramesUtil and HousingFramesUtil.ToggleHouseEditor or nop;
 			atlas     = 'decor-controls-decoratemode-pressed';
 		};
 		{
-			text      = RELOADUI;
+			text      = PARTY_LEAVE;
 			predicate = CPAPI.Static(true);
-			command   = ReloadUI;
-			image     = [[Interface\AddOns\ConsolePortEdited_Bar\Assets\Textures\Icons\Menu.png]];
+			command   = CPAPI.LeaveParty;
+			image     = ICON('Spell_Shadow_Teleport');
 		};
 	};
 	OnLoad = function(self)
@@ -347,6 +341,14 @@ env.Buttons = {}; _ = function(data) tinsert(env.Buttons, data) end;
 			end
 		end
 	end;
+} end;
+
+---------------------------------------------------------------
+--[[ Reload ]] do _{
+---------------------------------------------------------------
+	text  = RELOADUI;
+	img   = [[Interface\AddOns\ConsolePortEdited_Bar\Assets\Textures\Icons\Menu.png]];
+	click = ReloadUI;
 } end;
 
 ---------------------------------------------------------------
