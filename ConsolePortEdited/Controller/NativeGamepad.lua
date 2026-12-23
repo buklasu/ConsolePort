@@ -87,11 +87,9 @@ local TAB_MACROS = { '/targetenemy', '/targetfriend' };
 -- targeted already, and keeps the target when that is still the one in front.
 local TAP_UNITS  = { 'mouseover', 'softenemy', 'softfriend', 'softinteract' };
 -- The engine sticks the soft target to a unit you attacked, and offers no new
--- friend while one is targeted. Then the pick is made again from scratch, in one
--- press; the old target comes back when there is nobody else.
-local TAP_AGAIN  = '/cleartarget\n%s\n/targetlasttarget [@target,noexists]';
-local TAP_COMBAT = '/target [@mouseover,harm,nodead]\n/stopmacro [@mouseover,harm,nodead]\n'
-	.. TAP_AGAIN:format('/targetenemy');
+-- friend while one is targeted. Then a tap moves on like Tab does. Clearing first
+-- would only bring back the nearest one, mostly the same unit.
+local TAP_COMBAT = '/target [@mouseover,harm,nodead]\n/stopmacro [@mouseover,harm,nodead]\n/targetenemy';
 
 local TargetAny = CreateFrame('Button', '$parentTargetAny', ConsolePort, 'SecureActionButtonTemplate')
 TargetAny:RegisterForClicks('AnyDown', 'AnyUp')
@@ -117,7 +115,7 @@ function TargetAny:GetTapMacro()
 		end
 	end
 	if hasTarget then
-		return TAP_AGAIN:format(UnitCanAttack('player', 'target') and '/targetenemy' or '/targetfriend');
+		return UnitCanAttack('player', 'target') and '/targetenemy' or '/targetfriend';
 	end
 	return self.tab;
 end
