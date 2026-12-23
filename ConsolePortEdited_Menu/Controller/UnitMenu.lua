@@ -257,3 +257,72 @@ if C_PlayerInteractionManager and C_PlayerInteractionManager.InteractUnit then
 		end
 	end)
 end
+
+---------------------------------------------------------------
+-- Interact with a targeted player
+---------------------------------------------------------------
+-- The engine picks who the interact binding is for, and often prefers an NPC,
+-- even one too far to talk to. With a player targeted, the binding opens their
+-- menu instead. Enemies and corpses keep the engine's binding, and so does combat.
+local PlayerInteract = CPAPI.EventHandler(CreateFrame('Frame', '$parentPlayerInteract', UnitMenuSecure), {
+	'PLAYER_TARGET_CHANGED';
+	'PLAYER_REGEN_DISABLED';
+	'PLAYER_REGEN_ENABLED';
+})
+local INTERACT_BINDING, INTERACT_UNIT, TRADE_DISTANCE, POLL_TIME = 'INTERACTTARGET', 'anyinteract', 2, 0.1;
+
+local function Is(func, ...)
+	return CPAPI.Scrub(func(...)) and true or false;
+end
+
+function PlayerInteract:IsWanted()
+	if not db('trgtEnablePlayerInteract')
+	or not Is(UnitIsPlayer, 'target')
+	or Is(UnitIsUnit, 'target', 'player')
+	or ( db('trgtPlayerInteractFriendlyOnly') and not Is(UnitIsFriend, 'player', 'target') ) then
+		return false;
+	end
+	if Is(UnitExists, INTERACT_UNIT) and not Is(UnitIsPlayer, INTERACT_UNIT) then
+		-- A corpse to loot or something to fight, otherwise an NPC.
+		return not Is(UnitIsDead, INTERACT_UNIT) and not Is(UnitCanAttack, 'player', INTERACT_UNIT);
+	end
+	return Is(CheckInteractDistance, 'target', TRADE_DISTANCE);
+end
+
+function PlayerInteract:SetClaimed(claimed)
+	if ( self.claimed == claimed ) then return end;
+	self.claimed = claimed;
+	db.Layers:ReleaseAll(self)
+	if not claimed then return end;
+	for key in db.Gamepad:EnumerateBindingKeys(INTERACT_BINDING) do
+		db.Layers:Claim(self, 'OVERRIDE', key, 'click', UnitMenuSecure, 'target')
+	end
+end
+
+function PlayerInteract:Update()
+	if InCombatLockdown() then return end;
+	self:SetClaimed(self:IsWanted())
+end
+
+function PlayerInteract:PLAYER_TARGET_CHANGED()
+	if self.ticker then
+		self.ticker:Cancel()
+		self.ticker = nil;
+	end
+	if Is(UnitIsPlayer, 'target') then
+		self.ticker = C_Timer.NewTicker(POLL_TIME, function() self:Update() end)
+	end
+	self:Update()
+end
+
+function PlayerInteract:PLAYER_REGEN_DISABLED()
+	if InCombatLockdown() then return end;
+	self:SetClaimed(false)
+end
+
+PlayerInteract.PLAYER_REGEN_ENABLED = PlayerInteract.Update;
+
+db:RegisterSafeCallback('OnNewBindings', function(self)
+	self:SetClaimed(false)
+	self:Update()
+end, PlayerInteract)
