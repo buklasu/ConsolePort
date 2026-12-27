@@ -112,12 +112,12 @@
 				</Texture>
 			</Layer>
 			<Layer level="ARTWORK">
-				<Texture name="$parentNameFrame" parentKey="NameFrame" file="Interface\LevelUp\MinorTalents.blp">
+				<Texture name="$parentNameFrame" parentKey="NameFrame" file="Interface\AddOns\ConsolePortEdited\Assets\Textures\Atlas\Popup_Atlas.png">
 					<Size x="300" y="50"/>
 					<Anchors>
 						<Anchor point="TOPLEFT" x="12" y="0"/>
 					</Anchors>
-					<TexCoords left="0.001953125" right="0.818359375" bottom="0.6660" top="0.794921875"/>
+					<TexCoords left="0.508789" right="0.000976562" top="0.3984375" bottom="0.5859375"/>
 				</Texture>
 				<FontString name="$parentText" parentKey="Text" inherits="GameTooltipHeaderText" justifyH="LEFT">
 					<Size x="300" y="38"/>

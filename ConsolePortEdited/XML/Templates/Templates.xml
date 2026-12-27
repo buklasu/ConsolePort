@@ -51,7 +51,7 @@
 		</Animations>
 	</Frame>
 
-	<Texture name="CPToolbarPopoutSixSlice" virtual="true" alpha="0.65" inherits="CPAtlas">
+	<Texture name="CPToolbarPopoutSixSlice" virtual="true" alpha="1" inherits="CPAtlas">
 		<KeyValues>
 			<KeyValue key="useAtlasSize" value="true" type="boolean"/>
 			<KeyValue key="ignoreInLayout" value="true" type="boolean"/>

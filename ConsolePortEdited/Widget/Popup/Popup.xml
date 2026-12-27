@@ -7,6 +7,7 @@
 			<Keyvalue key="nonExclusive" value="false" type="boolean"/>
 			<KeyValue key="layoutAtlas" value="false" type="boolean"/>
 			<KeyValue key="backdropType" value="Dropdown" type="string"/>
+			<KeyValue key="layoutAlpha" value="1" type="number"/>
 			<KeyValue key="bottomPadding" value="32" type="number"/>
 		</KeyValues>
 		<Scripts>
@@ -42,7 +43,7 @@
 		<Size x="92" y="92"/>
 		<Layers>
 			<Layer level="OVERLAY">
-				<Texture parentKey="Border" atlas="auctionhouse-itemicon-border-gray" setAllPoints="true">
+				<Texture parentKey="Border" file="Interface\AddOns\ConsolePortEdited\Assets\Textures\Bronze\Portrait.png" setAllPoints="true">
 					<Animations>
 						<AnimationGroup parentKey="Anim">
 							<Rotation order="1" degrees="-360" duration="2" smoothing="OUT"/>
@@ -224,7 +225,7 @@
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Text" inherits="GameFontNormalLarge">
-					<Color color="WHITE_FONT_COLOR"/>
+					<Color color="NORMAL_FONT_COLOR"/>
 					<Size x="0" y="38"/>
 					<Anchors>
 						<Anchor point="CENTER"/>
@@ -248,7 +249,7 @@
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Text" inherits="GameFontNormal">
-					<Color color="WHITE_FONT_COLOR"/>
+					<Color color="NORMAL_FONT_COLOR"/>
 					<Size x="0" y="38"/>
 					<Anchors>
 						<Anchor point="CENTER"/>

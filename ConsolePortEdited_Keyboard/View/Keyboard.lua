@@ -782,9 +782,9 @@ Keyboard.ADDON_ACTION_FORBIDDEN = Keyboard.ADDON_ACTION_BLOCKED;
 ---------------------------------------------------------------
 -- Init
 ---------------------------------------------------------------
-Keyboard.Fill:SetVertexColor(0.12, 0.12, 0.12, .75)
-Keyboard.Edge:SetVertexColor(0.35, 0.35, 0.35, .75)
-Keyboard.Donut:SetVertexColor(0.35, 0.35, 0.35, .75)
+Keyboard.Fill:SetVertexColor(0.11, 0.107, 0.1, .95)
+Keyboard.Edge:SetVertexColor(0.75, 0.52, 0.29, 1)
+Keyboard.Donut:SetVertexColor(0.75, 0.52, 0.29, 1)
 
 Keyboard.stickHeld, Keyboard.stickTime = {}, {};
 Keyboard:EnableGamePadStick(true)

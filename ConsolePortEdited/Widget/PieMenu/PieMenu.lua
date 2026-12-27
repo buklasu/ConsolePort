@@ -11,6 +11,7 @@ function CPPieMenuMixin:OnPreLoad()
 	if self.isSlicedPie then
 		self.SlicePool = CreateFramePool('PieSlice', self)
 		self.BG:SetTexture(nil)
+		self:CreateHub()
 		self:RegisterColorCallbacks()
 	end
 end
@@ -76,11 +77,30 @@ end
 -- Sliced pie mixin
 ---------------------------------------------------------------
 local SLICE_FRACTION, BG_FRACTION, MASK_FRACTION = 512/300, 480/300, 512/300;
+local HUB_FRACTION, HUB_TEXT_FRACTION, HUB_TEXT_MIN = BG_FRACTION * 484/1024, 0.5, 300;
 local LINE_MUL, LINE_OFFSET_DIV = 1.25, 2.75;
+
+-- The stone disc in the middle, with the name of the item in focus.
+function CPPieMenuMixin:CreateHub()
+	self.Hub = self:CreateTexture(nil, 'BACKGROUND', nil, -8)
+	self.Hub:SetPoint('CENTER')
+	self.Hub:SetTexture(CPAPI.GetAsset([[Textures\Pie\Pie_Hub]]))
+	self.HubText = self:CreateFontString(nil, 'OVERLAY', 'GameFontNormalLarge')
+	self.HubText:SetPoint('CENTER')
+	self.HubText:SetJustifyH('CENTER')
+	self:UpdateHubSize(self:GetSize())
+end
+
+function CPPieMenuMixin:UpdateHubSize(width, height)
+	if not self.Hub then return end;
+	self.Hub:SetSize(width * HUB_FRACTION, height * HUB_FRACTION)
+	self.HubText:SetWidth(width * HUB_TEXT_FRACTION)
+	self.HubText:SetShown(width >= HUB_TEXT_MIN)
+end
 
 function CPPieMenuMixin:UpdateBackgroundAssets(len, isValid)
 	if not self.isSlicedPie then return end;
-	local bgAlpha = Clamp(1 - (len + len/1.5), 0.5, 1)
+	local bgAlpha = Clamp(1 - (len + len/1.5), 0.9, 1)
 	local activeAlpha = sqrt(sqrt(len))
 	local activeColor = self.SliceColors[ isValid and 'Active' or 'Hilite' ];
 	self.ActiveSlice:SetColor(activeColor)
@@ -128,6 +148,7 @@ function CPPieMenuMixin:UpdatePieSliceSize(width, height)
 	if not self.isSlicedPie then return end;
 	self.InnerMask:SetSize(width * BG_FRACTION, height * BG_FRACTION)
 	self.ActiveSlice:UpdateSize(width, height)
+	self:UpdateHubSize(width, height)
 	if not self.SlicePool then return end;
 	for slice in self.SlicePool:EnumerateActive() do
 		slice:UpdateSize(width, height)
@@ -172,6 +193,7 @@ end
 
 function CPPieMenuMixin:SetActiveSliceText(text)
 	self.ActiveSlice:SetText(text)
+	self.HubText:SetText(text)
 end
 
 ---------------------------------------------------------------
@@ -190,10 +212,12 @@ function CPPieMenuMixin:UpdateColorSettings()
 	local function UpdateLocalColors()
 		if self.StickySlice then
 			self.StickySlice:SetColor(self.SliceColors.Sticky)
+			self.StickySlice.Slice:SetTexture(CPAPI.GetAsset([[Textures\Pie\Pie_Background_Active]]))
 		end
 		if self.ActiveSlice then
 			self.ActiveSlice:SetColor(self.SliceColors.Active)
 			self.ActiveSlice:SetOpacity(0)
+			self.ActiveSlice.Slice:SetTexture(CPAPI.GetAsset([[Textures\Pie\Pie_Background_Active]]))
 			self.ActiveSlice.Separator1:SetTexture(CPAPI.GetAsset([[Textures\Pie\Pie_Separator_Active.png]]))
 			self.ActiveSlice.Separator2:SetTexture(CPAPI.GetAsset([[Textures\Pie\Pie_Separator_Active.png]]))
 			self.ActiveSlice:SetSeparatorColor(self.SliceColors.Hilite:GetRGBA())
@@ -312,7 +336,7 @@ function CPPieSliceMixin:SetVertexColor(r, g, b)
 		self:SetLineColor(r, g, b)
 	end
 	if not self.isActiveSlice then
-		self:SetSeparatorColor(r, g, b, 0.25)
+		self:SetSeparatorColor(r, g, b, 1)
 	end
 end
 

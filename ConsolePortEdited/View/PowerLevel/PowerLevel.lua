@@ -142,3 +142,7 @@ else
 	PowerLevel.GlowCenter:SetSize(114, 24)
 	PowerLevel.GlowCenter:SetPoint('CENTER', 1, 0)
 end
+
+for _, piece in ipairs({ PowerLevel.BorderLeft, PowerLevel.BorderRight, PowerLevel.BorderCenter, PowerLevel.Tick1, PowerLevel.Tick2 }) do
+	piece:SetVertexColor(1, 0.74, 0.44)
+end

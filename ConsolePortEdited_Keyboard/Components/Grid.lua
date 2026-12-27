@@ -4,11 +4,11 @@ env.GridMixin = Grid;
 
 local UNIT, ROW_HEIGHT, GAP, STRIP_HEIGHT = 18, 36, 4, 28;
 local MAX_SUGGESTIONS, SUGGESTION_PADDING = 6, 20;
-local KEY_COLOR        = CreateColor(0.32, 0.32, 0.32, 1);
-local KEY_FOCUS_COLOR  = CreateColor(0.10, 0.55, 0.20, 1);
-local KEY_PRESS_COLOR  = CreateColor(0.60, 0.60, 0.60, 1);
-local WORD_COLOR       = CreateColor(0.18, 0.22, 0.32, 1);
-local OPTION_COLOR     = CreateColor(0.22, 0.22, 0.26, 1);
+local KEY_COLOR        = CreateColor(0.26, 0.21, 0.16, 1);
+local KEY_FOCUS_COLOR  = CreateColor(0.60, 0.10, 0.06, 1);
+local KEY_PRESS_COLOR  = CreateColor(0.85, 0.60, 0.32, 1);
+local WORD_COLOR       = CreateColor(0.34, 0.24, 0.14, 1);
+local OPTION_COLOR     = CreateColor(0.22, 0.17, 0.13, 1);
 local GAP_COLOR        = CreateColor(0.20, 0.20, 0.20, 0.5);
 local LAYER_PATTERN    = '^{layer(%d+)}$';
 
@@ -27,7 +27,7 @@ function Grid:OnLoad()
 	self.layers  = {};
 	self.layer   = 1;
 	if self.Fill then
-		self.Fill:SetVertexColor(0.12, 0.12, 0.12, 0.85)
+		self.Fill:SetVertexColor(0.11, 0.107, 0.1, 0.95)
 	end
 	self.pointers = {};
 end

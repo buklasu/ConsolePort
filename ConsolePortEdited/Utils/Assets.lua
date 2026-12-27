@@ -14,7 +14,7 @@ end
 -- Asset atlas
 ---------------------------------------------------------------
 CPAPI.Atlas = {
-	[CPAPI.GetAsset([[Textures\Atlas\General_Atlas]])] = {
+	[CPAPI.GetAsset([[Textures\Atlas\General_Atlas.png]])] = {
 		['ring-alliance'] = {278, 280, 0.00048828125, 0.13623046875, 0.0009765625, 0.2744140625, false, false};
 		['ring-horde'] = {278, 280, 0.00048828125, 0.13623046875, 0.5517578125, 0.8251953125, false, false};
 		['ring-metaldark'] = {278, 280, 0.13720703125, 0.27294921875, 0.2763671875, 0.5498046875, false, false};
@@ -122,7 +122,7 @@ CPAPI.Atlas = {
 		['UI-HUD-ActionBar-Wyvern-Left'] = { 200, 188, 0.001953125, 0.697265625, 0.43017578125, 0.59326171875, false, false };
 		['UI-HUD-ActionBar-Wyvern-Right'] = { 200, 188, 0.001953125, 0.697265625, 0.59423828125, 0.75732421875, false, false };
 	};
-	[CPAPI.GetAsset([[Textures\Atlas\UICharacterSelectGlues2x]])]={
+	[CPAPI.GetAsset([[Textures\Atlas\UICharacterSelectGlues2x.png]])]={
 		['glues-characterselect-card-camp-bg-glow']={54,54,0.24365234375,0.29638671875,0.63037109375,0.68310546875,false,false,0,34,34,32,32},
 		['glues-characterselect-card-camp-bg']={40,40,0.48291015625,0.52197265625,0.59033203125,0.62939453125,false,false,0,22,22,22,22},
 		['glues-characterselect-card-camp-hover']={316,95,0.00048828125,0.30908203125,0.24365234375,0.33642578125,false,false},
@@ -241,16 +241,19 @@ CPAPI.Atlas = {
 		['glues-characterselect-card-fx-spreadb']={312,91,0.61572265625,0.92041015625,0.33740234375,0.42626953125,false,false},
 		['glues-characterselect-iconshop-hover']={23,23,0.15380859375,0.17626953125,0.97216796875,0.99462890625,false,false}
 	};
-	[CPAPI.GetAsset([[Textures\Atlas\Dropdown]])]={
-		['Dropdown-NineSlice-Center']={1,1,0.0009765625,0.001953125,0.779296875,0.78125,false,false},
-		['Dropdown-NineSlice-CornerTopRight']={62,52,0.7939453125,0.9150390625,0.001953125,0.205078125,false,false},
-		['!Dropdown-NineSlice-EdgeRight']={62,204,0.1240234375,0.2451171875,0.001953125,0.798828125,false,false},
-		['!Dropdown-NineSlice-EdgeLeft']={62,204,0.2470703125,0.3681640625,0.001953125,0.798828125,false,false},
-		['Dropdown-NineSlice-CornerTopLeft']={62,52,0.0009765625,0.1220703125,0.287109375,0.490234375,false,false},
-		['Dropdown-NineSlice-CornerBottomLeft']={62,72,0.0009765625,0.1220703125,0.001953125,0.283203125,false,false},
-		['Dropdown-NineSlice-CornerBottomRight']={62,72,0.0009765625,0.1220703125,0.494140625,0.775390625,false,false},
-		['_Dropdown-NineSlice-EdgeTop']={216,52,0.3701171875,0.7919921875,0.287109375,0.490234375,false,false},
-		['_Dropdown-NineSlice-EdgeBottom']={216,72,0.3701171875,0.7919921875,0.001953125,0.283203125,false,false}
+	-- Stone windows in a riveted bronze frame.
+	[CPAPI.GetAsset([[Textures\Bronze\Window.png]])]={
+		['Dropdown-NineSlice-CornerTopLeft']={74,64,0.00048828125,0.14404296875,0.0009765625,0.2490234375,false,false},
+		['Dropdown-NineSlice-CornerTopRight']={74,64,0.14697265625,0.29052734375,0.0009765625,0.2490234375,false,false},
+		['Dropdown-NineSlice-CornerBottomLeft']={74,82,0.00048828125,0.14404296875,0.2548828125,0.5732421875,false,false},
+		['Dropdown-NineSlice-CornerBottomRight']={74,82,0.14697265625,0.29052734375,0.2548828125,0.5732421875,false,false},
+		['_Dropdown-NineSlice-EdgeTop']={216,64,0.29345703125,0.71435546875,0.0009765625,0.2490234375,false,false},
+		['_Dropdown-NineSlice-EdgeBottom']={216,82,0.29345703125,0.71435546875,0.2548828125,0.5732421875,false,false},
+		['!Dropdown-NineSlice-EdgeLeft']={74,108,0.00048828125,0.14404296875,0.5791015625,0.9990234375,false,false},
+		['!Dropdown-NineSlice-EdgeRight']={74,108,0.14697265625,0.29052734375,0.5791015625,0.9990234375,false,false}
+	};
+	[CPAPI.GetAsset([[Textures\Bronze\Stone.png]])]={
+		['Dropdown-NineSlice-Center']={512,512,0,1,0,1,false,false}
 	};
 };
 

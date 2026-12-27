@@ -423,7 +423,7 @@ function UnitMenu:CreateTitle(entry)
 	end
 	local isHeader = entry:IsTitle()
 	title.Text:SetText(isHeader and entry:GetText() or '')
-	title.Text:SetTextColor(entry:GetColor())
+	title.Text:SetTextColor(NORMAL_FONT_COLOR:GetRGB())
 	title:SetHeight(isHeader and 32 or 16)
 	title:Show()
 	return title;

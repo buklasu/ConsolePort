@@ -266,7 +266,7 @@ db:Register('Variables', CPAPI.Callable({
 		deps = { crosshairEnable = true; crosshairStyle = 'Crosshair' };
 		advd = true;
 	};
-	crosshairColor = _{Color('ff00fcff');
+	crosshairColor = _{Color('ffffd11f');
 		name = 'Color';
 		list = 'Appearance';
 		desc = 'Color of the reticle and the aim indicator.';
@@ -407,13 +407,13 @@ db:Register('Variables', CPAPI.Callable({
 		desc = 'Preferred size of radial menus, in pixels.';
 		advd = true;
 	};
-	radialNormalColor = _{Color(CPAPI.GetMutedClassColor(0.6, true));
+	radialNormalColor = _{Color(WHITE_FONT_COLOR);
 		name = 'Normal Color';
 		list = COLORS;
 		desc = 'Normal background color of pie slices.';
 		advd = true;
 	};
-	radialActiveColor = _{Color(GREEN_FONT_COLOR);
+	radialActiveColor = _{Color(WHITE_FONT_COLOR);
 		name = 'Active Color';
 		list = COLORS;
 		desc = 'Color of the active slice.';
@@ -431,7 +431,7 @@ db:Register('Variables', CPAPI.Callable({
 		desc = 'Color of the sticky selection slice.';
 		advd = true;
 	};
-	radialAccentColor = _{Color(CPAPI.GetClassAccentColor());
+	radialAccentColor = _{Color(WHITE_FONT_COLOR);
 		name = 'Accent Color';
 		list = COLORS;
 		desc = 'Color accent of radial menu items.';

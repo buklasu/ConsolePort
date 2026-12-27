@@ -15,8 +15,24 @@ function Tooltip:GetStatusBar()
 	return _G[name .. 'StatusBar'];
 end
 
+-- Other addons draw their own box behind every tooltip. Here it would cover
+-- the name above, so only the text and the game's own parts stay visible.
+function Tooltip:HideForeignArt()
+	for _, region in ipairs({ self:GetRegions() }) do
+		if ( region:IsObjectType('Texture') and not region:GetName() ) then
+			region:SetAlpha(0)
+		end
+	end
+	for _, child in ipairs({ self:GetChildren() }) do
+		if ( not child:GetName() and child ~= self.ItemTooltip and not child:IsProtected() ) then
+			child:SetAlpha(0)
+		end
+	end
+end
+
 function Tooltip:Readjust()
 	self.NineSlice:Hide()
+	self:HideForeignArt()
 	self:SetWidth(self:GetParent():GetWidth() - 100)
 	self:GetTooltipStrings(1):Hide()
 	self:SetHeight(max(36, self:GetHeight()))
