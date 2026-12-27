@@ -7,6 +7,9 @@ local GoldShapes    = env.Const.Cluster.GoldShapes;
 ---------------------------------------------------------------
 local SHAPED_HOTKEY_OFFSET   = 0.30;
 local SHAPED_SHADOW_Y_OFFSET = 3;
+local CUSTOM_HOTKEY_PUSH     = 10 / 64; -- own icon art sits at the outer rim
+local CUSTOM_HOTKEY_PAIR_X   = 6.8;
+local CUSTOM_HOTKEY_PAIR_Y   = 4.8;
 local FLYOUT_AXES = { -- direction = outwardX, outwardY, shiftSide
 	UP    = { 0;  1; -1;};
 	RIGHT = { 1;  0;  1;};
@@ -74,6 +77,30 @@ function Cluster:ClearAllPoints()
 	self.anchor:ClearAllPoints()
 end
 
+local function getAnchorOffset(point, size)
+	local x = point:find('LEFT')   and -0.5 or point:find('RIGHT') and 0.5 or 0;
+	local y = point:find('BOTTOM') and -0.5 or point:find('TOP')   and 0.5 or 0;
+	return x * size, y * size;
+end
+
+-- @param x, y : center of the flyout button, from the center of the main button
+local function layoutFlyoutHotkeys(button, size, x, y)
+	local distance = math.sqrt(x * x + y * y);
+	if ( distance == 0 ) then return end;
+	local push = size * CUSTOM_HOTKEY_PUSH / distance;
+	x, y = x * push, y * push;
+
+	local hotkey1, hotkey2 = button.Hotkey1, button.Hotkey2;
+	if not hotkey2 then
+		return hotkey1 and hotkey1:SetCustomPoint('CENTER', x, y);
+	end
+	local isSideways = button.direction == 'LEFT' or button.direction == 'RIGHT';
+	local pairX = isSideways and 0 or CUSTOM_HOTKEY_PAIR_X;
+	local pairY = isSideways and CUSTOM_HOTKEY_PAIR_Y or 0;
+	hotkey1:SetCustomPoint('CENTER', x - pairX, y + pairY)
+	hotkey2:SetCustomPoint('CENTER', x + pairX, y - pairY)
+end
+
 local function layoutFlyout(button, main, size, shape)
 	local data = button.layoutData;
 	local axes = shape and FLYOUT_AXES[button.direction];
@@ -86,7 +113,7 @@ local function layoutFlyout(button, main, size, shape)
 		local offsetY  = size * (y * outward - x * side);
 		button:ClearAllPoints()
 		button:SetPoint('CENTER', main, 'CENTER', offsetX, offsetY)
-		return size * shape.Size;
+		return size * shape.Size, offsetX, offsetY;
 	end
 	local anchor = data[button.direction];
 	if anchor then
@@ -94,6 +121,10 @@ local function layoutFlyout(button, main, size, shape)
 		local offset = data.Offset or 1;
 		button:ClearAllPoints()
 		button:SetPoint(point, main, relativePoint, x * offset, y * offset)
+
+		local relX, relY = getAnchorOffset(relativePoint, size);
+		local ownX, ownY = getAnchorOffset(point, size * data.Size);
+		return size * data.Size, relX - ownX + x * offset, relY - ownY + y * offset;
 	end
 	return size * data.Size;
 end
@@ -115,9 +146,15 @@ function Cluster:SetSize(size)
 		end
 	end
 	for modifier, button in self:Enumerate() do
-		local buttonSize = modifier == NOMOD and size or layoutFlyout(button, main, size, shape);
+		local buttonSize, x, y = size;
+		if ( modifier ~= NOMOD ) then
+			buttonSize, x, y = layoutFlyout(button, main, size, shape);
+		end
 		button.clusterShape = shape;
 		button:SetSize(buttonSize, buttonSize)
+		if x then
+			layoutFlyoutHotkeys(button, size, x, y)
+		end
 		button:UpdateClusterSkin()
 	end
 end

@@ -184,7 +184,8 @@ end
 local ProxyHotkey = {}; env.ProxyHotkey = ProxyHotkey;
 ---------------------------------------------------------------
 
-local CUSTOM_ICON_RATIO = 1.2;
+local CUSTOM_ICON_RATIO = 1.15;
+local CUSTOM_ICON_STYLE, CUSTOM_ICON_STYLE_MOD = 64, 16;
 
 function ProxyHotkey:OnLoad(buttonID, iconSize, atlasSize, point, controlID, customSize, customPoint)
 	self.buttonID    = buttonID;
@@ -217,18 +218,24 @@ function ProxyHotkey:SetIconSize(size)
 	self:OnIconsChanged()
 end
 
+function ProxyHotkey:SetCustomPoint(...)
+	self.customPoint = {...};
+	self:OnIconsChanged()
+end
+
 function ProxyHotkey:OnIconsChanged()
 	self.iconID = db.UIHandle:GetUIControlBinding(self.controlID)
 	local isCustom = db.Gamepad:HasCustomIcons();
-	if self.customPoint then
+	if ( self.customPoint and not ( self.controlID == self.buttonID and self:GetParent().clusterShape )) then
 		self:ClearAllPoints()
 		self:SetPoint(unpack(isCustom and self.customPoint or self.point))
 	end
 	self:SetAlpha(( isCustom or self.controlID == self.buttonID ) and 1 or 0.75)
 	if isCustom then
 		-- The large art has no padding, so it is sized to what is visible.
-		local size = self.customSize or self.iconSize[1] * CUSTOM_ICON_RATIO;
-		return db.Gamepad.SetIconToTexture(self, self.iconID, 64, {size, size}, self.atlasSize)
+		local size  = self.customSize or self.atlasSize[1] * CUSTOM_ICON_RATIO;
+		local style = self.controlID == self.buttonID and CUSTOM_ICON_STYLE or CUSTOM_ICON_STYLE_MOD;
+		return db.Gamepad.SetIconToTexture(self, self.iconID, style, {size, size}, self.atlasSize)
 	end
 	db.Gamepad.SetIconToTexture(self, self.iconID, 32, self.iconSize, self.atlasSize)
 end
