@@ -17,7 +17,6 @@ local HYPERLINK     = '|c[^|]*|H[^|]*|h[^|]*|h|r$';
 local HOLD_TIME     = 0.5;  -- hold erase to clear everything
 local SETTLE_TIME   = 0.35; -- no new letters: the sentence is in
 local MAX_UNDO      = 30;
-local BAR_HEIGHT    = 28;
 
 local CONFIRM, ERASE, FIX, UNDO = 'PAD3', 'PAD2', 'PAD4', 'PADDLEFT';
 local IGNORE_FIELDS = { WowVoiceBox = true, WowVoiceCatcher = true };
@@ -31,6 +30,7 @@ local Dictation = Mixin(CreateFrame('Frame', '$parentDictation', ConsolePort), C
 db:Register('Dictation', Dictation)
 Dictation.hooked = setmetatable({}, {__mode = 'k'});
 Dictation.undo   = setmetatable({}, {__mode = 'k'});
+Dictation.held   = {}; -- pressed buttons that belong to the field
 
 ---------------------------------------------------------------
 -- Text helpers (byte offsets, as the edit box API uses)
@@ -165,7 +165,6 @@ function Dictation:Fix()
 	if not self.picked then
 		self:Pick(GetLastWord(self:GetText()))
 	end
-	self:SetPhase(self.picked and 'fix' or nil)
 end
 
 function Dictation:Erase()
@@ -189,14 +188,12 @@ function Dictation:Erase()
 	end
 	self:PushUndo(text)
 	self:Put(head .. tail, #head)
-	self:SetPhase(nil)
 end
 
 function Dictation:Clear()
 	self:Settle()
 	self:PushUndo(self:GetText())
 	self:Put('', 0)
-	self:SetPhase(nil)
 end
 
 function Dictation:Undo()
@@ -209,7 +206,6 @@ function Dictation:Undo()
 			break;
 		end
 	end
-	self:SetPhase(nil)
 end
 
 function Dictation:Leave()
@@ -280,13 +276,13 @@ end
 
 local Signals = {
 	F4  = function(self) self:Prepare() end; -- about to type
-	F5  = function(self) self:Settle() self:SetPhase(nil) end; -- typed
+	F5  = function(self) self:Settle() self:ShowSign(nil) end; -- typed
 	F7  = function(self) self:Fix() end;
 	F8  = function(self) self:Prepare() end; -- about to type a word again
-	F9  = function(self) self:Settle() self:SetPhase(nil) end; -- word typed
-	F10 = function(self) self:Prepare() self:SetPhase('listen') end;
-	F11 = function(self) self:SetPhase('work') end;
-	F12 = function(self) self:Settle() self:SetPhase(nil) end;
+	F9  = function(self) self:Settle() self:ShowSign(nil) end; -- word typed
+	F10 = function(self) self:Prepare() self:ShowSign(L'Listening...', RED_FONT_COLOR) end;
+	F11 = function(self) self:ShowSign(L'Writing it down...', NORMAL_FONT_COLOR) end;
+	F12 = function(self) self:Settle() self:ShowSign(nil) end;
 };
 
 local function OnFieldKeyDown(field, key)
@@ -297,74 +293,88 @@ local function OnFieldKeyDown(field, key)
 end
 
 ---------------------------------------------------------------
--- Status bar
+-- Listening sign
 ---------------------------------------------------------------
-local Bar = CreateFrame('Frame', nil, Dictation, BackdropTemplateMixin and 'BackdropTemplate' or nil);
-Bar:SetFrameStrata('TOOLTIP')
-Bar:SetHeight(BAR_HEIGHT)
-Bar:SetClampedToScreen(true)
-Bar:EnableMouse(false)
-Bar:SetBackdrop({
+-- Shown only while speech is on its way, beside the window that holds
+-- the field, so it covers neither the text nor what the window lists.
+local SIGN_HEIGHT, SIGN_GAP = 28, 10;
+
+local Sign = CreateFrame('Frame', nil, UIParent, BackdropTemplateMixin and 'BackdropTemplate' or nil);
+Sign:Hide()
+Sign:SetFrameStrata('TOOLTIP')
+Sign:SetHeight(SIGN_HEIGHT)
+Sign:SetClampedToScreen(true)
+Sign:EnableMouse(false)
+Sign:SetBackdrop({
 	bgFile   = [[Interface\Buttons\WHITE8X8]];
 	edgeFile = [[Interface\Buttons\WHITE8X8]];
 	edgeSize = 1;
 })
-Bar:SetBackdropColor(0.07, 0.06, 0.05, 0.94)
-Bar:SetBackdropBorderColor(191 / 255, 133 / 255, 74 / 255, 1)
-Bar.Text = Bar:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
-Bar.Text:SetPoint('CENTER')
+Sign:SetBackdropColor(0.07, 0.06, 0.05, 0.94)
+Sign:SetBackdropBorderColor(191 / 255, 133 / 255, 74 / 255, 1)
+Sign.Text = Sign:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
+Sign.Text:SetPoint('CENTER')
 
-local function GetTalkButton()
-	return type(WowVoiceSetup) == 'table' and WowVoiceSetup.button or 'R4';
+-- @return left, right, bottom, top : in the units of the screen frame
+local function GetScreenRect(frame)
+	if ( frame:IsForbidden() or frame:IsAnchoringRestricted() ) then return end;
+	local left, bottom, width, height = frame:GetRect();
+	if ( not left or CPAPI.IsSecret(left) ) then return end;
+	local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale();
+	return left * scale, (left + width) * scale, bottom * scale, (bottom + height) * scale;
 end
 
-function Dictation:GetStatusText()
-	if ( self.phase == 'listen' ) then
-		return RED_FONT_COLOR:WrapTextInColorCode(L'Listening...');
-	elseif ( self.phase == 'work' ) then
-		return NORMAL_FONT_COLOR:WrapTextInColorCode(L'Writing it down...');
-	elseif ( self.phase == 'fix' ) then
-		return NORMAL_FONT_COLOR:WrapTextInColorCode(L('Hold %s and say it again', GetTalkButton()));
-	elseif ( self:GetText() == '' ) then
-		return NORMAL_FONT_COLOR:WrapTextInColorCode(L('Hold %s and speak', GetTalkButton()));
+-- The outermost frame around the field that does not span the screen.
+local function GetWindowRect(field)
+	local left, right, bottom, top = GetScreenRect(field);
+	local maxWidth, parent = UIParent:GetWidth() * 0.9, field:GetParent();
+	while ( left and parent and parent ~= UIParent and parent ~= WorldFrame ) do
+		local l, r, b, t = GetScreenRect(parent);
+		if ( l and r - l < maxWidth ) then
+			left, right, bottom, top = min(left, l), max(right, r), min(bottom, b), max(top, t);
+		end
+		parent = parent:GetParent();
 	end
-	local device = db('Gamepad/Active');
-	local function hint(button, text)
-		return ('%s %s'):format(device and device:GetHotkeyStringForButton(button) or '', text);
+	return left, right, bottom, top;
+end
+
+function Dictation:PlaceSign()
+	local width = Sign.Text:GetStringWidth() + 24;
+	Sign:SetWidth(width)
+	Sign:ClearAllPoints()
+
+	local left, right, bottom, top = GetWindowRect(self.field);
+	if not left then
+		return Sign:SetPoint('TOP', UIParent, 'TOP', 0, -SIGN_GAP)
 	end
-	return table.concat({
-		hint(CONFIRM, self.field:IsMultiLine() and DONE or L'Confirm');
-		hint(ERASE,   L'Erase, hold: all');
-		hint(FIX,     L'Fix');
-		hint(UNDO,    L'Undo');
-	}, '   ');
-end
-
-function Dictation:UpdateBar()
-	Bar.Text:SetText(self:GetStatusText())
-	Bar:SetWidth(Bar.Text:GetStringWidth() + 24)
-end
-
-function Dictation:AnchorBar()
-	local field  = self.field;
-	local bottom = field:GetBottom();
-	local isLow  = not bottom or bottom * field:GetEffectiveScale() < 2 * BAR_HEIGHT * Bar:GetEffectiveScale();
-	Bar:ClearAllPoints()
-	if isLow then
-		Bar:SetPoint('BOTTOMLEFT', field, 'TOPLEFT', 0, 8)
+	local _, _, fieldBottom, fieldTop = GetScreenRect(self.field);
+	local y = (fieldBottom + fieldTop) / 2;
+	if ( right + SIGN_GAP + width <= UIParent:GetWidth() ) then
+		Sign:SetPoint('LEFT', UIParent, 'BOTTOMLEFT', right + SIGN_GAP, y)
+	elseif ( left - SIGN_GAP - width >= 0 ) then
+		Sign:SetPoint('RIGHT', UIParent, 'BOTTOMLEFT', left - SIGN_GAP, y)
+	elseif ( top + SIGN_GAP + SIGN_HEIGHT <= UIParent:GetHeight() ) then
+		Sign:SetPoint('BOTTOMLEFT', UIParent, 'BOTTOMLEFT', left, top + SIGN_GAP)
 	else
-		Bar:SetPoint('TOPLEFT', field, 'BOTTOMLEFT', 0, -8)
+		Sign:SetPoint('TOPLEFT', UIParent, 'BOTTOMLEFT', left, bottom - SIGN_GAP)
 	end
 end
 
-function Dictation:SetPhase(phase)
-	self.phase = phase;
-	self:UpdateBar()
+function Dictation:ShowSign(text, color)
+	if ( not text or not self.field ) then
+		return Sign:Hide()
+	end
+	Sign.Text:SetText(color:WrapTextInColorCode(text))
+	self:PlaceSign()
+	Sign:Show()
 end
 
 ---------------------------------------------------------------
 -- Pad input
 ---------------------------------------------------------------
+-- Commands run on release, and the pad is kept until then: a release
+-- that leaks reaches whatever the interface cursor stands on, such as
+-- the close button of the window that holds the field.
 local Commands = {
 	[CONFIRM] = Dictation.Confirm;
 	[FIX]     = Dictation.Fix;
@@ -373,20 +383,12 @@ local Commands = {
 		if ( self:GetText() == '' ) then
 			return self:Leave()
 		end
-		local token = {};
-		self.eraseHeld = token;
-		C_Timer.After(HOLD_TIME, function()
-			if ( self.eraseHeld ~= token ) then return end;
-			self.eraseHeld = nil;
-			if self.field then
-				self:Clear()
-			end
-		end)
+		self:Erase()
 	end;
 };
 
--- Any other button is passed on, and propagation is restored right
--- away, so that combat cannot start with the pad blocked.
+-- Propagation is restored right away, so that combat cannot start
+-- with the pad blocked.
 function Dictation:Consume(isHandled)
 	self:SetPropagation(not isHandled)
 	if isHandled then
@@ -395,19 +397,33 @@ function Dictation:Consume(isHandled)
 end
 
 function Dictation:OnGamePadButtonDown(button)
-	local command = not InCombatLockdown() and self.field and Commands[button];
-	self:Consume(not not command)
-	if command then
-		command(self)
+	local isHandled = not InCombatLockdown() and self.field and Commands[button] and true or false;
+	self:Consume(isHandled)
+	if not isHandled then return end;
+
+	local token = { field = self.field };
+	self.held[button] = token;
+	if ( button == ERASE and self:GetText() ~= '' ) then
+		C_Timer.After(HOLD_TIME, function()
+			if ( self.held[button] == token and self.field == token.field ) then
+				token.isDone = true;
+				self:Clear()
+			end
+		end)
 	end
 end
 
 function Dictation:OnGamePadButtonUp(button)
-	local isErase = button == ERASE and self.eraseHeld;
-	self.eraseHeld = nil;
-	self:Consume(not InCombatLockdown() and not not Commands[button])
-	if ( isErase and self.field ) then
-		self:Erase()
+	local token = self.held[button];
+	self:Consume(not not token)
+	if not token then return end;
+
+	self.held[button] = nil;
+	if ( not token.isDone and self.field and self.field == token.field ) then
+		Commands[button](self)
+	end
+	if not self.field then
+		CPAPI.Next(self.SetListening, self, false)
 	end
 end
 
@@ -415,6 +431,7 @@ end
 -- Focus tracking
 ---------------------------------------------------------------
 function Dictation:SetListening(enabled)
+	if not enabled and ( self.field or next(self.held) ) then return end;
 	if not InCombatLockdown() then
 		self:EnableGamePadButton(enabled)
 	end
@@ -422,17 +439,15 @@ end
 
 function Dictation:SetField(field)
 	if ( self.field == field ) then return end;
-	self.field, self.picked, self.speech, self.eraseHeld, self.phase = field, nil, nil, nil, nil;
+	self.field, self.picked, self.speech = field, nil, nil;
+	Sign:Hide()
 	self:SetListening(not not field)
-	Bar:SetShown(not not field)
 	if not field then return end;
 	if not self.hooked[field] then
 		self.hooked[field] = true;
 		field:HookScript('OnKeyDown', OnFieldKeyDown)
 	end
 	self.last = self:GetText();
-	self:AnchorBar()
-	self:UpdateBar()
 end
 
 function Dictation:OnUpdate()
@@ -450,10 +465,8 @@ function Dictation:OnUpdate()
 		if ( self.picked and self.picked.text ~= text ) then
 			self.picked = nil;
 		end
-		self:UpdateBar()
 	elseif ( self.speech and self.speech.text ~= text and GetTime() - self.changedAt > SETTLE_TIME ) then
 		self:Settle()
-		self:SetPhase(nil)
 	end
 end
 
@@ -472,6 +485,7 @@ function Dictation:OnEvent(event, button)
 			field:ClearFocus()
 		end
 	elseif ( event == 'PLAYER_REGEN_DISABLED' ) then
+		wipe(self.held)
 		self:SetPropagation(true)
 	elseif ( event == 'PLAYER_REGEN_ENABLED' ) then
 		self:SetListening(true)
@@ -485,7 +499,6 @@ Dictation:SetScript('OnUpdate', Dictation.OnUpdate)
 Dictation:SetScript('OnEvent', Dictation.OnEvent)
 Dictation:SetFrameStrata('FULLSCREEN_DIALOG')
 Dictation:EnableGamePadButton(false) -- giving it the script turns it on
-Bar:Hide()
 for _, event in ipairs({'GLOBAL_MOUSE_DOWN', 'GLOBAL_MOUSE_UP', 'PLAYER_REGEN_DISABLED', 'PLAYER_REGEN_ENABLED'}) do
 	if CPAPI.IsEventValid(event) then
 		Dictation:RegisterEvent(event)
