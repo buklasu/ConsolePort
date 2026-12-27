@@ -10,7 +10,7 @@
 ## X-Feedback: https://discord.gg/AWeHd48
 
 ## SavedVariables: ConsolePortSettings, ConsolePortDevices, ConsolePortShared, ConsolePortBindingIcons
-## SavedVariablesPerCharacter: ConsolePortCharacterSettings, ConsolePortUtility, ConsolePortUtilityDeprecated
+## SavedVariablesPerCharacter: ConsolePortCharacterSettings, ConsolePortUtility, ConsolePortUtilityDeprecated, ConsolePortSpecBars
 
 #@do-not-package@
 ## OptionalDeps: ConsolePort_Debug
