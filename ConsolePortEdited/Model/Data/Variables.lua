@@ -494,6 +494,10 @@ db:Register('Variables', CPAPI.Callable({
 		desc = 'Display the action bar grid when picking up a spell on the cursor.';
 		advd = true;
 	};
+	dictationEnable = _{Bool(true);
+		name = 'Dictation in Text Fields';
+		desc = 'With My Steam Deck Gets Me installed, speech goes to the text field you click, and the pad confirms, erases, fixes and undoes.';
+	};
 	disableHotkeyRendering = _{Bool(false);
 		name = 'Disable Hotkey Rendering';
 		desc = 'Disables customization to hotkeys on regular action bars.';
