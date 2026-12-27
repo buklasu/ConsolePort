@@ -751,7 +751,7 @@ function Button:OnClick(button)
 end
 
 function Button:OnValueChanged(value)
-	local display = GetBindingText(value, 'KEY_ABBR_')
+	local display = db.Gamepad:GetCustomButtonText(value) or GetBindingText(value, 'KEY_ABBR_')
 	local isNotBound = display == NONE;
 	self.widgetText = nil;
 	if (isNotBound) then

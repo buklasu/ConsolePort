@@ -169,7 +169,7 @@ local function ProxyButtonTextureProvider(buttonID, isUnbound)
 	local texture = db('Icons/64/'..buttonID)
 	if texture then
 		return function(obj)
-			CPAPI.SetTextureOrAtlas(obj, {texture, db.Gamepad.UseAtlasIcons})
+			CPAPI.SetTextureOrAtlas(obj, {texture, db.Gamepad.IsIconAtlas(texture)})
 			if isUnbound then
 				obj:SetDesaturated(true)
 				obj:SetAlpha(UNBOUND_GLYPH_ALPHA)
@@ -184,12 +184,17 @@ end
 local ProxyHotkey = {}; env.ProxyHotkey = ProxyHotkey;
 ---------------------------------------------------------------
 
-function ProxyHotkey:OnLoad(buttonID, iconSize, atlasSize, point, controlID)
+local CUSTOM_ICON_RATIO = 1.2;
+
+function ProxyHotkey:OnLoad(buttonID, iconSize, atlasSize, point, controlID, customSize, customPoint)
+	self.buttonID    = buttonID;
+	self.point       = point;
+	self.customSize  = customSize;
+	self.customPoint = customPoint;
 	self.controlID = controlID or buttonID;
 	self.iconSize  = { iconSize, iconSize };
 	self.atlasSize = { atlasSize, atlasSize };
 	self:SetPoint(unpack(point))
-	self:SetAlpha(not controlID and 1 or 0.75)
 	self:OnIconsChanged()
 	db:RegisterCallback('OnIconsChanged', self.OnIconsChanged, self)
 end
@@ -214,6 +219,17 @@ end
 
 function ProxyHotkey:OnIconsChanged()
 	self.iconID = db.UIHandle:GetUIControlBinding(self.controlID)
+	local isCustom = db.Gamepad:HasCustomIcons();
+	if self.customPoint then
+		self:ClearAllPoints()
+		self:SetPoint(unpack(isCustom and self.customPoint or self.point))
+	end
+	self:SetAlpha(( isCustom or self.controlID == self.buttonID ) and 1 or 0.75)
+	if isCustom then
+		-- The large art has no padding, so it is sized to what is visible.
+		local size = self.customSize or self.iconSize[1] * CUSTOM_ICON_RATIO;
+		return db.Gamepad.SetIconToTexture(self, self.iconID, 64, {size, size}, self.atlasSize)
+	end
 	db.Gamepad.SetIconToTexture(self, self.iconID, 32, self.iconSize, self.atlasSize)
 end
 

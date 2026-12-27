@@ -694,15 +694,37 @@ function GamepadAPI:ReindexIconAtlas()
 	end
 end
 
+local CUSTOM_ICON_RATIO = 1.2;
+
 function GamepadAPI:GetIconPath(path, style)
 	return self.Index.Icons.Path:format(style or 64, path)
 end
 
+-- Atlas names never hold a path separator, file paths always do.
+function GamepadAPI.IsIconAtlas(icon)
+	return type(icon) == 'string' and not icon:find('\\', 1, true);
+end
+
+function GamepadAPI:HasCustomIcons()
+	return not not ( self.Active and self.Active.CustomIcons );
+end
+
+-- @return slug : icon for a button on a device with its own art, or nil
+function GamepadAPI:GetCustomButtonText(button)
+	if self:HasCustomIcons() and self.Active.Assets[button] then
+		return self.Active:GetHotkeyStringForButton(button);
+	end
+end
+
 function GamepadAPI.SetIconToTexture(obj, iconID, style, iconSize, atlasSize)
 	if not iconID then return obj:SetTexture(nil) end;
+	if ( style == 32 and atlasSize and GamepadAPI:HasCustomIcons() ) then
+		-- The small art is padded for text slugs, frames take the large one.
+		style, iconSize = 64, {atlasSize[1] * CUSTOM_ICON_RATIO, atlasSize[2] * CUSTOM_ICON_RATIO};
+	end
 	local icon = db(('Icons/%s/%s'):format(style or 64, iconID))
 	if ( type(icon) == 'string' ) then
-		CPAPI.SetTextureOrAtlas(obj, {icon, GamepadAPI.UseAtlasIcons}, iconSize, atlasSize)
+		CPAPI.SetTextureOrAtlas(obj, {icon, GamepadAPI.IsIconAtlas(icon)}, iconSize, atlasSize)
 		return true;
 	end
 	return false;
@@ -889,7 +911,7 @@ end
 ---------------------------------------------------------------
 function GamepadMixin:GetIconAtlasForButton(button, style)
 	return db(('Gamepad/Index/Atlas/%s/%s/%s'):format(self.Label, style or 64, button)),
-		GamepadAPI.UseAtlasIcons;
+		GamepadAPI.UseAtlasIcons and not ( self.CustomIcons and self.Assets[button] );
 end
 
 function GamepadMixin:GetIconIDForButton(button)

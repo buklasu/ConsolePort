@@ -78,7 +78,6 @@ do	local f, path = format, 'Gamepad/Active/Icons/%s-64';
 	-- remove texture evaluator so cursor refreshes on next movement
 	local function ResetTexture(self)
 		self.textureEvaluator = nil;
-		self.useAtlasIcons = db('useAtlasIcons')
 	end
 	db:RegisterCallbacks(ResetTexture, Cursor,
 		'Gamepad/Active',
@@ -93,15 +92,11 @@ function Cursor:SetTexture(texture)
 	local evaluator = self.Textures[object]
 	if ( evaluator ~= self.textureEvaluator ) then
 		local node = self:GetCurrentNode()
-		if self.useAtlasIcons then
-			local atlas = evaluator(node)
-			if atlas then
-				self.Display.Button:SetAtlas(atlas)
-			else
-				self.Display.Button:SetTexture(nil)
-			end
+		local icon = evaluator(node)
+		if db.Gamepad.IsIconAtlas(icon) then
+			self.Display.Button:SetAtlas(icon)
 		else
-			self.Display.Button:SetTexture(evaluator(node))
+			self.Display.Button:SetTexture(icon or nil)
 		end
 	end
 	self.textureEvaluator = evaluator;
@@ -117,12 +112,8 @@ function Cursor:ToggleScrollIndicator(enabled)
 	Fade.In(self.Display.ScrollDown, 0.2, self.Display.ScrollDown:GetAlpha(), newAlpha)
 	Fade.In(self.Display.Scroller,   0.2, self.Display.Scroller:GetAlpha(),   newAlpha)
 	if enabled then
-		if self.useAtlasIcons then
-			if texture then
-				self.Display.Scroller:SetAtlas(texture)
-			else
-				self.Display.Scroller:SetTexture(nil)
-			end
+		if db.Gamepad.IsIconAtlas(texture) then
+			self.Display.Scroller:SetAtlas(texture)
 		else
 			self.Display.Scroller:SetTexture(texture)
 		end

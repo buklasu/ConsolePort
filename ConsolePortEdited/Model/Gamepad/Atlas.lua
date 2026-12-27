@@ -9,6 +9,28 @@ db('Gamepad/Index/Icons', {
 		Left     = 'ALL_L_LEFT';
 		Right    = 'ALL_L_RIGHT';
 	};
+	Deck = {
+		L1       = 'DECK_L1';
+		L2       = 'DECK_L2';
+		L3       = 'DECK_L3';
+		L4       = 'DECK_L4';
+		L5       = 'DECK_L5';
+		R1       = 'DECK_R1';
+		R2       = 'DECK_R2';
+		R3       = 'DECK_R3';
+		R4       = 'DECK_R4';
+		R5       = 'DECK_R5';
+		A        = 'DECK_A';
+		B        = 'DECK_B';
+		X        = 'DECK_X';
+		Y        = 'DECK_Y';
+		Up       = 'DECK_UP';
+		Down     = 'DECK_DOWN';
+		Left     = 'DECK_LEFT';
+		Right    = 'DECK_RIGHT';
+		View     = 'DECK_VIEW';
+		Menu     = 'DECK_MENU';
+	};
 	Dpad = {
 		Up       = 'DPAD_UP';
 		Down     = 'DPAD_DOWN';

@@ -198,7 +198,7 @@ function Keyboard:UpdateModifierGlyphs()
 		end
 		local button = device and db.Gamepad.Index.Modifier.Key[modifier[1]];
 		if button then
-			local icon, isAtlas = device:GetIconForButton(button, 32)
+			local icon, isAtlas = device:GetIconForButton(button, device.CustomIcons and 64 or 32)
 			CPAPI.SetTextureOrAtlas(glyph, {icon, isAtlas})
 			glyph:SetAlpha(bit.band(bits, modifier[2]) > 0 and 1 or 0.3)
 			glyph:Show()

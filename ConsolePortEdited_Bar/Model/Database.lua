@@ -442,6 +442,7 @@ local OFS_MOD, OFS_MID, OFS_FIX = 38, 21, 4;
 -----------------------------------------------------------------------------------------------------------------------
 local HK_ICONS_SIZE_L, HK_ICONS_SIZE_S = 32, 20;
 local HK_ATLAS_SIZE_L, HK_ATLAS_SIZE_S = 18, 12;
+local HK_CUSTOM_SIZE_L, HK_CUSTOM_SIZE_S, HK_CUSTOM_SIZE_P = 34, 22, 19; -- main, flyout, paired
 -----------------------------------------------------------------------------------------------------------------------
 env.Const.Cluster = {
 	Directions = env.Const.ValidFlyouts;
@@ -454,7 +455,7 @@ env.Const.Cluster = {
 			Part     = 'Main';
 			Shadow   = { 82 / SIZE_L, 0.3, CPAPI.GetAsset([[Textures\Button\Shadow]]), {'CENTER', 0, -6} };
 			Level    = 4;
-			Hotkey   = {{ HK_ICONS_SIZE_L, HK_ATLAS_SIZE_L, {'TOP', 0, 12}, nil }};
+			Hotkey   = {{ HK_ICONS_SIZE_L, HK_ATLAS_SIZE_L, {'TOP', 0, 12}, false, HK_CUSTOM_SIZE_L }};
 			Coords   = {0, 1, 0, 1};
 			-----------------------------------------------------------------------------------------------------------------------
 		};
@@ -471,7 +472,7 @@ env.Const.Cluster = {
 			Size     = SIZE_S / SIZE_L;
 			TexSize  = SIZE_T / SIZE_S;
 			Offset   = OFS_MOD / SIZE_L;
-			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', 0, 0}, M1 }};
+			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', 0, 0}, M1, HK_CUSTOM_SIZE_S }};
 			-----------------------------------------------------------------------------------------------------------------------
 		};
 		[CTRL]       = { ----------------------------------------------------------------------------------------------------------
@@ -487,7 +488,7 @@ env.Const.Cluster = {
 			Size     = SIZE_S / SIZE_L;
 			TexSize  = SIZE_T / SIZE_S;
 			Offset   = OFS_MOD / SIZE_L;
-			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', 0, 0}, M2 }};
+			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', 0, 0}, M2, HK_CUSTOM_SIZE_S }};
 			-----------------------------------------------------------------------------------------------------------------------
 		};
 		[CTRL..SHIFT] = { ----------------------------------------------------------------------------------------------------------
@@ -503,8 +504,8 @@ env.Const.Cluster = {
 			Size     = SIZE_S / SIZE_L;
 			TexSize  = SIZE_T / SIZE_S * 0.9;
 			Offset   = OFS_MID / SIZE_L;
-			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', -4, 0}, M1 },
-						{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER',  4, 0}, M2 }};
+			Hotkey   = {{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER', -4, 0}, M1, HK_CUSTOM_SIZE_P, {'CENTER', -9.5, 0} },
+						{ HK_ICONS_SIZE_S, HK_ATLAS_SIZE_S, {'CENTER',  4, 0}, M2, HK_CUSTOM_SIZE_P, {'CENTER',  9.5, 0} }};
 			-----------------------------------------------------------------------------------------------------------------------
 		};
 	};

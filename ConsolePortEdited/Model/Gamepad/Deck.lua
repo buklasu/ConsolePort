@@ -129,6 +129,7 @@ local _, db = ...; db.Gamepad:AddGamepad({
 }, { -- metaData
 	Label = 'LTR';
 	LabelStyle = 'Letters';
+	CustomIcons = true; -- own icon art, never the native atlases
 	Description = db.Locale.DEVICE_DESC_STEAMDECK;
 	Colors = {
 		PAD1 = '52C14E';
@@ -137,22 +138,22 @@ local _, db = ...; db.Gamepad:AddGamepad({
 		PAD4 = 'FFE74F';
 	};
 	Assets = {
-		PADDUP       = 'All/Up';
-		PADDRIGHT    = 'All/Right';
-		PADDDOWN     = 'All/Down';
-		PADDLEFT     = 'All/Left';
-		PAD1         = 'Xbox/A';
-		PAD2         = 'Xbox/B';
-		PAD3         = 'Xbox/X';
-		PAD4         = 'Xbox/Y';
+		PADDUP       = 'Deck/Up';
+		PADDRIGHT    = 'Deck/Right';
+		PADDDOWN     = 'Deck/Down';
+		PADDLEFT     = 'Deck/Left';
+		PAD1         = 'Deck/A';
+		PAD2         = 'Deck/B';
+		PAD3         = 'Deck/X';
+		PAD4         = 'Deck/Y';
 		--PAD5
 		--PAD6
-		PADLSTICK    = 'Xbox/LSB';
-		PADRSTICK    = 'Xbox/RSB';
-		PADLSHOULDER = 'Xbox/LB';
-		PADRSHOULDER = 'Xbox/RB';
-		PADLTRIGGER  = 'Xbox/LT';
-		PADRTRIGGER  = 'Xbox/RT';
+		PADLSTICK    = 'Deck/L3';
+		PADRSTICK    = 'Deck/R3';
+		PADLSHOULDER = 'Deck/L1';
+		PADRSHOULDER = 'Deck/R1';
+		PADLTRIGGER  = 'Deck/L2';
+		PADRTRIGGER  = 'Deck/R2';
 		--PADLSTICKUP
 		--PADLSTICKRIGHT
 		--PADLSTICKDOWN
@@ -161,12 +162,12 @@ local _, db = ...; db.Gamepad:AddGamepad({
 		--PADRSTICKRIGHT
 		--PADRSTICKDOWN
 		--PADRSTICKLEFT
-		PADPADDLE1  = 'PlayStation/L1';
-		PADPADDLE2  = 'PlayStation/L2';
-		PADPADDLE3  = 'PlayStation/R1';
-		PADPADDLE4  = 'PlayStation/R2';
-		PADFORWARD  = 'Xbox/Options';
-		PADBACK     = 'Xbox/Share';
+		PADPADDLE1  = 'Deck/L4';
+		PADPADDLE2  = 'Deck/L5';
+		PADPADDLE3  = 'Deck/R4';
+		PADPADDLE4  = 'Deck/R5';
+		PADFORWARD  = 'Deck/Menu';
+		PADBACK     = 'Deck/View';
 		--PADSYSTEM
 		--PADSOCIAL
 	};
