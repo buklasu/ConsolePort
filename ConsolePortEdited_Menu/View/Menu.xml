@@ -76,5 +76,6 @@
 	</PieMenu>
 
 	<Script file="Ring.lua"/>
+	<Script file="GameMenu.lua"/>
 	<Script file="Menu.lua"/>
 </Ui>

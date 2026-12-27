@@ -39,6 +39,7 @@ function Menu:OnFrameShown(visible, frame)
 				self.InnerMask:SetShown(isRing)
 				self:InterpolatePoints(config, owner)
 				self:UpdateMasks(isRing)
+				self:SetArtShown(isRing or not env.GameMenuPanel)
 				if config.callback then
 					config.callback(frame)
 				end
@@ -49,6 +50,13 @@ function Menu:OnFrameShown(visible, frame)
 		self:CheckVisible()
 		self:Hide()
 	end)
+end
+
+-- The game menu has a window of its own, so this art is for the ring.
+function Menu:SetArtShown(shown)
+	for _, region in ipairs({self.Gradient, self.Background, self.TopLine, self.BottomLine}) do
+		region:SetShown(shown)
+	end
 end
 
 function Menu:GetTargetOffsets(target)
@@ -129,7 +137,6 @@ do -- Skinning
 	local SkinGameMenu = GameMenu and GameMenu.Border and GameMenu.Header and function()
 			GameMenu.Border:SetShown(false)
 			GameMenu.Header:SetShown(false)
-			GameMenuFrameConsolePort:SetPoint('TOP', 0, CPAPI.IsModernVersion and 20 or 50)
 		end or GameMenuFrame and GameMenuFrame.Header and GameMenuFrame.Border and function()
 			GameMenuFrame.Header:SetShown(false)
 			NineSliceUtil.SetLayoutShown(GameMenuFrame.Border, false)

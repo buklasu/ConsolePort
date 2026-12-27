@@ -366,22 +366,21 @@ function ConsolePort:AddSlashCommand(command, data)
 end
 
 ---------------------------------------------------------------
--- Temp?: add a game menu button to access config
+-- Game menu button to access config
 ---------------------------------------------------------------
-do local GMB = CreateFrame('Button', '$parent'.._, GameMenuFrame)
-	GMB:SetSize(58, 58)
-	GMB:SetPoint('TOP', 0, 70)
-	GMB:SetNormalTexture(CPAPI.GetAsset([[Textures\Logo\CP_Thumb]]))
-	GMB:SetPushedTexture(CPAPI.GetAsset([[Textures\Logo\CP_Thumb]]))
-	local pushed = GMB:GetPushedTexture()
-	pushed:ClearAllPoints()
-	pushed:SetSize(GMB:GetSize())
-	pushed:SetPoint('CENTER', 0, -2)
-	-- Protect against ElvUI shenanigans
-	GMB.SetNormalTexture = nop;
-	GMB.SetPushedTexture = nop;
-	GMB.GetNormalTexture = nop;
-	GMB.GetPushedTexture = nop;
+-- The menu module places it in the list, where it looks like the
+-- other buttons. Without that module it sits below the menu.
+do local template = GameMenuFrame.buttonPool and 'MainMenuFrameButtonTemplate' or 'UIPanelButtonTemplate';
+	local GMB = CreateFrame('Button', 'GameMenuFrameConsolePort', GameMenuFrame, template)
+	GMB:SetSize(200, 36)
+	GMB:SetText('ConsolePort')
+
+	function GMB:SetDefaultPoint()
+		self:ClearAllPoints()
+		self:SetPoint('TOP', GameMenuFrame, 'BOTTOM', 0, -4)
+	end
+
+	GMB:SetDefaultPoint()
 	GMB:SetScript('OnClick', function()
 		if not InCombatLockdown() then
 			HideUIPanel(GameMenuFrame)
