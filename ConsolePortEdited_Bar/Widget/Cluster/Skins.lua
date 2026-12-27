@@ -121,7 +121,7 @@ local function setBorders(self, textures, coords, texSize)
 	for key, file in pairs(textures) do
 		local texture = self[key];
 		if texture then
-			texture:SetTexture(file)
+			texture:SetTexture(file, nil, nil, 'TRILINEAR')
 			if coords then
 				texture:SetTexCoord(unpack(coords))
 			end
@@ -257,9 +257,9 @@ for mod, data in pairs(Const.Layout) do
 
 		if direction then
 			local wrap = not shape and 'CLAMPTOBLACKADDITIVE' or nil;
-			mask:SetTexture(swipe, wrap, wrap)
+			mask:SetTexture(swipe, wrap, wrap, 'TRILINEAR')
 		elseif ( shape or not prefix ) then
-			mask:SetTexture(shape and shape.Mask or Assets.MainMask)
+			mask:SetTexture(shape and shape.Mask or Assets.MainMask, nil, nil, 'TRILINEAR')
 		end
 		self:SetCooldownSwipeTexture(swipe)
 

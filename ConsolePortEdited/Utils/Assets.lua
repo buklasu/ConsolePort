@@ -357,7 +357,8 @@ function CPAPI.SetTextureOrAtlas(object, info, sizeTexture, sizeAtlas)
 		end
 		return
 	end
-	object:SetTexture(textureOrAtlas)
+	-- Trilinear picks the mip that fits the size on screen, so edges stay smooth.
+	object:SetTexture(textureOrAtlas, nil, nil, 'TRILINEAR')
 	if sizeTexture then
 		object:SetSize(unpack(sizeTexture))
 	end

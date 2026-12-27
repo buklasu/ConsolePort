@@ -195,6 +195,10 @@ function ProxyHotkey:OnLoad(buttonID, iconSize, atlasSize, point, controlID, cus
 	self.controlID = controlID or buttonID;
 	self.iconSize  = { iconSize, iconSize };
 	self.atlasSize = { atlasSize, atlasSize };
+	if self.icon.SetSnapToPixelGrid then
+		self.icon:SetSnapToPixelGrid(false)
+		self.icon:SetTexelSnappingBias(0)
+	end
 	self:SetPoint(unpack(point))
 	self:OnIconsChanged()
 	db:RegisterCallback('OnIconsChanged', self.OnIconsChanged, self)

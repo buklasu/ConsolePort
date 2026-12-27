@@ -96,7 +96,7 @@ function Cursor:SetTexture(texture)
 		if db.Gamepad.IsIconAtlas(icon) then
 			self.Display.Button:SetAtlas(icon)
 		else
-			self.Display.Button:SetTexture(icon or nil)
+			self.Display.Button:SetTexture(icon or nil, nil, nil, 'TRILINEAR')
 		end
 	end
 	self.textureEvaluator = evaluator;
@@ -115,7 +115,7 @@ function Cursor:ToggleScrollIndicator(enabled)
 		if db.Gamepad.IsIconAtlas(texture) then
 			self.Display.Scroller:SetAtlas(texture)
 		else
-			self.Display.Scroller:SetTexture(texture)
+			self.Display.Scroller:SetTexture(texture, nil, nil, 'TRILINEAR')
 		end
 	end
 	self.isScrollingActive = enabled;
